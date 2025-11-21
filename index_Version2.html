@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>KotakIde: Laporan & Dashboard Admin</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; color: #333; margin: 0; padding: 20px; }
+        .container, .dashboard { max-width: 900px; margin: auto; background: #fff; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .container { margin-top: 36px; margin-bottom: 36px;}
+        h1 { color: #0056b3; text-align: center; }
+        .alert-safe { background-color: #e6f7ff; border: 1px solid #91d5ff; color: #0056b3; padding: 15px; border-radius: 5px; margin-bottom: 20px; text-align: center; font-weight: bold; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; }
+        input[type="text"], textarea, select { width: 95%; padding: 10px; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 4px; }
+        textarea { resize: vertical; height: 100px; }
+        button { background-color: #007bff; color: white; padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        .full-width { width: 100%; }
+        button:hover { background-color: #0056b3; }
+        #output { margin-top: 20px; padding: 15px; border: 1px solid #ddd; background-color: #f9f9f9; border-radius: 5px; white-space: pre-wrap; }
+        /* Admin */
+        .dashboard { max-width: 1000px; margin-top:36px; margin-bottom:36px;}
+        h2 { color: #cc0000; margin-top: 25px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .urgency-high { background-color: #ffe0e0; font-weight: bold; color: red; }
+        .urgency-medium { background-color: #fffacd; color: orange; }
+        #login-prompt { text-align: center; margin-top: 150px; }
+        .nav-bar{
+            text-align:center;
+            margin-top:20px;
+            margin-bottom:16px;
+        }
+        .nav-btn {
+            display:inline-block;
+            margin:4px;
+            background:#eee;
+            color:#007bff;
+            border:1px solid #b6d4fe;
+            font-weight:600;
+            letter-spacing:1px;
+            min-width:140px;
+            transition:background .2s, color .2s;
+        }
+        .nav-btn.active, .nav-btn:active {
+            background: #007bff;
+            color: #fff;
+            border-color: #007bff;
+        }
+        @media (max-width:700px) {
+            .container, .dashboard { padding:10px; }
+            th, td { padding: 6px;}
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-bar">
+        <button class="nav-btn active" id="laporanNav" onclick="showForm()">Kotak Laporan</button>
+        <button class="nav-btn" id="adminNav" onclick="showAdmin()">Dashboard Admin</button>
+    </div>
+    <!-- Form Laporan -->
+    <div class="container" id="formPage">
+        <h1>📢 KotakIde: Sampaikan Tanpa Cemas</h1>
+        <div class="alert-safe">
+            🔒 <strong>100% ANONIMITAS TERJAMIN.</strong> Identitas Anda dirahasiakan sepenuhnya.
+        </div>
+        <form id="laporanForm">
+            <label for="kategori">Pilih Kategori Masalah:</label>
+            <select id="kategori" name="kategori" required>
+                <option value="">-- Pilih Kategori --</option>
+                <option value="bullying">Bullying & Kekerasan</option>
+                <option value="fasilitas">Fasilitas Rusak</option>
+                <option value="pelayanan">Kritik Pelayanan Kantin/Sekolah</option>
+                <option value="saran">Saran & Ide Umum</option>
+            </select>
+            <label for="judul">Judul Singkat:</label>
+            <input type="text" id="judul" name="judul" required placeholder="Contoh: Ancaman di grup chat">
+            <label for="detail">Jelaskan Masalah Anda Secara Detail:</label>
+            <textarea id="detail" name="detail" required placeholder="Jelaskan kapan, di mana, dan siapa yang terlibat (tanpa menyebutkan nama Anda)."></textarea>
+            <button type="submit" class="full-width">KIRIM LAPORAN ANONIM</button>
+        </form>
+        <div id="output"></div>
+    </div>
+    <!-- Dashboard Admin -->
+    <div id="dashboard-content" style="display: none;">
+        <div class="dashboard">
+            <h1>Dashboard Admin KotakIde</h1>
+            <p>Selamat Datang, Guru BK/Kesiswaan. Sistem siap mengelola <strong id="laporanBaruCounter">14 laporan baru</strong>.</p>
+            
+            <h2>Analisis Laporan Terkini</h2>
+            <p id="stat-laporan">Total Laporan Baru: 14 | Prioritas Tinggi (AI): 3</p>
+        
+            <h2>Daftar Laporan Masuk (AI Triage)</h2>
+            <table id="laporanTable">
+                <thead>
+                    <tr>
+                        <th>⚡ Urgensi AI</th>
+                        <th>❤️ Sentimen AI</th>
+                        <th>Kategori</th>
+                        <th>Ringkasan Masalah</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr class="urgency-high">
+                        <td>🚨 TINGGI</td>
+                        <td>Marah Kuat</td>
+                        <td>Bullying</td>
+                        <td>Siswa X dipukul di toilet dekat ruang guru.</td>
+                        <td>BARU</td>
+                    </tr>
+                    <tr class="urgency-medium">
+                        <td>⚠️ SEDANG</td>
+                        <td>Frustrasi</td>
+                        <td>Fasilitas</td>
+                        <td>AC di ruang Lab IPA mati total sejak 2 hari lalu.</td>
+                        <td>Dalam Proses</td>
+                    </tr>
+                    <tr>
+                        <td>✅ RENDAH</td>
+                        <td>Netral</td>
+                        <td>Saran Umum</td>
+                        <td>Minta tambahan tempat sampah di area kantin.</td>
+                        <td>Selesai</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <p style="margin-top: 30px;">*Sistem secara otomatis memberikan label Urgensi dan Sentimen menggunakan <strong>Natural Language Processing (NLP)</strong>.</p>
+        </div>
+    </div>
+
+    <!-- Login Admin -->
+    <div id="login-prompt" style="display:none;">
+        <h2 style="color: #007bff;">Masuk ke Dashboard Admin</h2>
+        <p>Silakan masukkan kredensial Admin:</p>
+        <p>Username: <input type="text" id="username"></p>
+        <p>Password: <input type="password" id="password"></p>
+        <button onclick="attemptLogin()">LOGIN</button>
+        <button style="margin-left:15px;" onclick="cancelLogin()">BATAL</button>
+    </div>
+
+<script>
+    // ============= Navigation + State ============
+    function showForm(){
+        document.getElementById('formPage').style.display = '';
+        document.getElementById('dashboard-content').style.display = 'none';
+        document.getElementById('login-prompt').style.display = 'none';
+        document.getElementById('laporanNav').classList.add('active');
+        document.getElementById('adminNav').classList.remove('active');
+    }
+    function showAdmin(){
+        document.getElementById('laporanNav').classList.remove('active');
+        document.getElementById('adminNav').classList.add('active');
+        document.getElementById('formPage').style.display = 'none';
+        // cek session
+        if(window.localStorage.getItem('adminLoggedIn') === '1'){
+            document.getElementById('login-prompt').style.display = 'none';
+            document.getElementById('dashboard-content').style.display = '';
+        } else {
+            document.getElementById('dashboard-content').style.display = 'none';
+            document.getElementById('login-prompt').style.display = '';
+        }
+    }
+    function cancelLogin() {
+        document.getElementById('login-prompt').style.display = 'none';
+        showForm();
+    }
+
+    // ================ REPORT AI TRIAGE ===============
+    function analyzeLaporan(text) {
+        const lowerText = text.toLowerCase();
+        let urgency = "RENDAH";
+        let sentiment = "Netral";
+        let urgencyScore = 0;
+        let triggerWords = [];
+        // 1. Urgensi TINGGI
+        const highUrgencyKeywords = ['ancam', 'pukul', 'takut', 'perkelahian', 'kekerasan', 'ambil paksa', 'intimidasi', 'darah'];
+        for (const keyword of highUrgencyKeywords) {
+            if (lowerText.includes(keyword)) {
+                urgencyScore += 5;
+                triggerWords.push(keyword);
+            }
+        }
+        // 2. Urgensi SEDANG
+        const mediumUrgencyKeywords = ['rusak', 'bocor', 'mati', 'panas', 'kotor', 'berbahaya', 'busuk'];
+        for (const keyword of mediumUrgencyKeywords) {
+            if (lowerText.includes(keyword)) {
+                urgencyScore += 2;
+                triggerWords.push(keyword);
+            }
+        }
+        if (urgencyScore >= 5) {
+            urgency = "TINGGI 🚨";
+            sentiment = "Negatif Kuat";
+        } else if (urgencyScore >= 2) {
+            urgency = "SEDANG ⚠️";
+            sentiment = "Frustrasi";
+        }
+        return {
+            urgency: urgency,
+            sentiment: sentiment,
+            triggerWords: triggerWords.length > 0 ? triggerWords.join(', ') : 'Tidak ditemukan',
+            rawScore: urgencyScore
+        };
+    }
+
+    // ============ Reports Storage Simulasi ============
+    function getStoredReports() {
+        let arr = [];
+        try { arr = JSON.parse(window.localStorage.getItem('kotakide_reports')); } catch(e){}
+        if(!Array.isArray(arr)) arr = [];
+        return arr;
+    }
+    function saveNewReport(report) {
+        let arr = getStoredReports();
+        arr.unshift(report);
+        window.localStorage.setItem('kotakide_reports', JSON.stringify(arr));
+    }
+
+    // =============== FORM SUBMIT ===============
+    document.getElementById('laporanForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const kategori = document.getElementById('kategori').value;
+        const judul = document.getElementById('judul').value;
+        const detail = document.getElementById('detail').value;
+        const aiResult = analyzeLaporan(detail);
+        const uniqueCode = 'KOTAK-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+        const createdAt = new Date().toISOString();
+
+        // Simpan ke localStorage
+        let status = "BARU";
+        saveNewReport({
+            urgency: aiResult.urgency,
+            sentiment: aiResult.sentiment,
+            kategori,
+            judul,
+            triggerWords: aiResult.triggerWords,
+            rawScore: aiResult.rawScore,
+            status,
+            detail,
+            createdAt,
+            code: uniqueCode
+        });
+        // Sukses output
+        const outputDiv = document.getElementById('output');
+        outputDiv.innerHTML = `
+            <h2>Laporan Terkirim! Kode Anda: <strong>${uniqueCode}</strong></h2>
+            <hr>
+            <h3>🔑 SIMULASI HASIL ANALISIS AI (Untuk Admin)</h3>
+            <p><strong>Urgensi AI:</strong> <span style="color: ${aiResult.urgency === 'TINGGI 🚨' ? 'red' : aiResult.urgency === 'SEDANG ⚠️' ? 'orange' : 'green'};">${aiResult.urgency}</span></p>
+            <p><strong>Sentimen AI:</strong> ${aiResult.sentiment}</p>
+            <p><strong>Kategori Asli:</strong> ${kategori}</p>
+            <p><strong>Judul:</strong> ${judul}</p>
+            <p><strong>Kata Kunci Pemicu:</strong> ${aiResult.triggerWords}</p>
+            <p><strong>Skor Urgensi Mentah:</strong> ${aiResult.rawScore}</p>
+            <hr>
+            <p>Guru BK/Kesiswaan akan melihat laporan ini dan memprioritaskannya berdasarkan hasil di atas.</p>
+        `;
+        this.reset();
+        // update admin tabel if open
+        updateAdminTable();
+    });
+
+    // =============== ADMIN LOGIN ===============
+    const ADMIN_USER = 'guruadmin';
+    const ADMIN_PASS = 'kotakide2025';
+
+    function attemptLogin() {
+        const inputUser = document.getElementById('username').value;
+        const inputPass = document.getElementById('password').value;
+        if (inputUser === ADMIN_USER && inputPass === ADMIN_PASS) {
+            window.localStorage.setItem('adminLoggedIn', '1');
+            document.getElementById('login-prompt').style.display = 'none';
+            document.getElementById('dashboard-content').style.display = '';
+            updateAdminTable();
+        } else {
+            alert('Username atau Password salah. Silakan coba lagi. (Gunakan guruadmin / kotakide2025)');
+        }
+    }
+
+    // ========== ADMIN TABLE SHOWING =============
+    function categoryStr(cat) {
+        switch(cat){
+            case 'bullying': return "Bullying";
+            case 'fasilitas': return "Fasilitas";
+            case 'pelayanan': return "Pelayanan";
+            case 'saran': return "Saran Umum";
+            default: return cat;
+        }
+    }
+    function urgencyRowClass(val){
+        if (val.indexOf('TINGGI') !== -1) return 'urgency-high';
+        if (val.indexOf('SEDANG') !== -1) return 'urgency-medium';
+        return '';
+    }
+    function updateAdminTable() {
+        // table body
+        const tbody = document.getElementById('tableBody');
+        // load all
+        const rows = [];
+        let data = getStoredReports();
+        // Add 3 dummy entries for visual
+        const dummies = [
+            {
+                urgency: "TINGGI 🚨", sentiment:"Marah Kuat", kategori:"bullying", judul:"Siswa X dipukul di toilet dekat ruang guru.", status:"BARU"
+            },
+            {
+                urgency: "SEDANG ⚠️", sentiment:"Frustrasi", kategori:"fasilitas", judul:"AC di ruang Lab IPA mati total sejak 2 hari lalu.", status:"Dalam Proses"
+            },
+            {
+                urgency:"RENDAH", sentiment:"Netral", kategori:"saran", judul:"Minta tambahan tempat sampah di area kantin.", status:"Selesai"
+            }
+        ];
+        data = [...data, ...dummies];
+
+        let high=0, total=0;
+        for(const r of data){
+            if(typeof r !== 'object') continue;
+            const rowCls = urgencyRowClass(r.urgency||'');
+            if((r.urgency||'').indexOf('TINGGI')!==-1) high++;
+            total++;
+            rows.push(`
+            <tr class="${rowCls}">
+                <td>${r.urgency||''}</td>
+                <td>${r.sentiment||''}</td>
+                <td>${categoryStr(r.kategori||'')}</td>
+                <td>${r.judul||''}</td>
+                <td>${r.status||"BARU"}</td>
+            </tr>`);
+        }
+        tbody.innerHTML = rows.join('');
+        document.getElementById('laporanBaruCounter').innerText = total + " laporan baru";
+        document.getElementById('stat-laporan').innerText = `Total Laporan Baru: ${total} | Prioritas Tinggi (AI): ${high}`;
+    }
+
+    // ========== Persist Login Session ==========
+    window.onload = function() {
+        // Set page on load
+        showForm();
+        if(window.localStorage.getItem('adminLoggedIn')==='1'){
+            // direct to dashboard if last open admin
+            // showAdmin();
+        }
+        updateAdminTable();
+    };
+
+</script>
+</body>
+</html>
